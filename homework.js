@@ -83,7 +83,9 @@ function getProductsByCategory(products, category) {
  */
 function getDiscountRate(product) {
   // 請實作此函式
-  return `${Math.round((product.price / product.origin_price) * 100) / 10}折`
+  return product.origin_price !== 0
+    ? `${Math.round((product.price / product.origin_price) * 100) / 10}折`
+    : "錯誤，原價不可為 0";
 }
 
 /**
@@ -156,13 +158,14 @@ function calculateCartItemCount(carts) {
  */
 function isProductInCart(carts, productId) {
   // 請實作此函式
-  let result = false;
-  carts.forEach((item) => {
-    if(productId === item.product.id){
-      result = true;
-    }
-  })
-  return result;
+  // let result = false;
+  // carts.forEach((item) => {
+  //   if(productId === item.product.id){
+  //     result = true;
+  //   }
+  // })
+  // return result;
+  return carts.some((item) => item.product.id === productId);
 }
 
 // ========================================
@@ -178,10 +181,10 @@ function isProductInCart(carts, productId) {
  * 如果產品已存在，合併數量；如果不存在，新增一筆
  */
 function addToCart(carts, product, quantity) {
-  const esistingIndex = carts.findIndex(
+  const existingIndex = carts.findIndex(
     (item) => item.product.id === product.id
   );
-  if (esistingIndex !== -1) {
+  if (existingIndex !== -1) {
     return carts.map((item) => {
       if (item.product.id === product.id) {
         return { ...item, quantity: item.quantity + quantity };
@@ -295,7 +298,8 @@ function generateOrderReport(orders) {
     paidOrders: paidOrders.length,
     unpaidOrders: unpaidOrders.length,
     totalRevenue: totalRevenue,
-    averageOrderValue: Math.round(totalOrderValue / orders.length),
+    averageOrderValue:
+      orders.length > 0 ? Math.round(totalOrderValue / orders.length) : 0,
   };
 }
 
